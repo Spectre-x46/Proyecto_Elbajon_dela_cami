@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Bajón de la Cami | Menú Digital</title>
+
+    <!-- TAILWIND CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ALPINE.JS -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- FONTAWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- LEAFLET (Maps) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- GOOGLE FONTS (Outfit) -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <!-- ESTILOS PROPIOS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- CONFIGURACIÓN TAILWIND -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="overflow-x-hidden" x-data="app()">
+
+    <!-- ========================================
+         HEADER (Barra Superior Fija)
+         ========================================
+         EDITAR AQUÍ:
+         - Logo: línea con src="assets/Logo..."
+         - Nombre del negocio: línea con "EL BAJÓN DE LA"
+         - Enlaces de navegación: sección <nav>
+         - Número de WhatsApp: href="https://wa.me/..."
+    ========================================= -->
+    <header class="glass-header fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+
+            <!-- LOGO Y NOMBRE DEL NEGOCIO -->
+            <div class="flex items-center gap-3">
+                <!-- Logo circular -->
+                <div
+                    class="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden flex items-center justify-center bg-[#00e5ff]/10">
+                    <!-- EDITAR: Cambiar el logo aquí ⬇️ -->
+                    <img src="assets/Logo bajon de la cami.png" alt="Logo" class="w-full h-full object-contain"
+                        onerror="this.style.display='none'">
+                    <i class="fas fa-burger text-[#00e5ff] text-lg" style="display:none"></i>
+                </div>
+                <div>
+                    <!-- EDITAR: Cambiar nombre del negocio aquí ⬇️ -->
+                    <h1 class="text-lg md:text-xl font-black tracking-tight text-white">
+                        EL BAJÓN DE LA <span class="text-[#00e5ff] text-glow-cyan">CAMI</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- ENLACES DE NAVEGACIÓN -->
+            <nav class="flex items-center gap-4 md:gap-6">
+                <!-- EDITAR: Enlaces visibles solo en desktop -->
+                <a href="#catalog"
+                    class="hidden md:block text-sm font-bold uppercase text-[#00e5ff] hover:text-white transition">Promociones</a>
+                <a href="#catalog"
+                    class="hidden md:block text-sm font-bold uppercase text-[#00e5ff] hover:text-white transition">Catálogo</a>
+                <!-- EDITAR: Cambiar número de WhatsApp aquí ⬇️ -->
+                <a href="https://wa.me/56920833163"
+                    class="hidden md:flex text-sm font-bold uppercase text-[#00e5ff] hover:text-white transition items-center gap-2">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <!-- BOTÓN DE LLAMADA (visible en móvil y desktop) -->
+                <a href="tel:+56920833163"
+                    class="text-[#00e5ff] hover:text-white transition text-xl md:text-2xl flex items-center gap-2"
+                    aria-label="Llamar al local">
+                    <i class="fas fa-phone"></i>
+                    <span class="hidden md:inline text-sm font-bold uppercase">Llamar</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========== HERO SECTION (Carousel) ========== -->
+    <section class="relative w-full min-h-screen flex items-center justify-center pt-0 bg-smoke">
+        <!-- Background Decorations -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#050b14] via-[#0a1220] to-[#050b14]"></div>
+
+        <!-- ========== CARRUSEL DE IMÁGENES ========== -->
+        <!-- 
+            INSTRUCCIONES PARA AGREGAR MÁS IMÁGENES AL CARRUSEL:
+            1. Agrega las nuevas imágenes a la carpeta 'assets/'
+            2. En la línea "slides:", agrega la ruta de la nueva imagen separada por comas
+               Ejemplo: slides: ['assets/imagen1.jpeg', 'assets/imagen2.png', 'assets/imagen3.jpeg']
+            3. La rotación automática cambiará cada 4 segundos (4000ms)
+            4. Para cambiar la velocidad, modifica el número en "setInterval" (línea siguiente)
+        -->
+        <div class="carousel-container absolute inset-0" x-data="{ 
+                currentSlide: 0, 
+                slides: ['assets/Hamburguesa_Editada.png']
+            }" x-init="setInterval(() => { currentSlide = (currentSlide + 1) % slides.length }, 4000)">
+
+            <!-- Contenedor de slides - Repite este bloque por cada imagen -->
+            <template x-for="(slide, index) in slides" :key="index">
+                <div class="carousel-slide" :class="{ 'active': currentSlide === index }">
+                    <!-- La imagen ocupa todo el espacio disponible -->
+                    <img :src="slide" :alt="'Producto ' + (index + 1)"
+                        class="w-full h-full object-contain animate-zoom-subtle" onerror="this.style.display='none'">
+                </div>
+            </template>
+        </div>
+
+        <!-- ========== CONTENIDO SUPERPUESTO (Textos y Botón) ========== -->
+        <div class="absolute inset-0 flex items-center justify-end p-4 md:p-8 z-10 pointer-events-none">
+            <!-- CTA Compacto a la derecha, ligeramente arriba del centro -->
+            <div
+                class="flex flex-col items-end gap-3 md:gap-4 pointer-events-auto max-w-[180px] md:max-w-[280px] mr-2 md:mr-8 mb-8 md:mb-0">
+                <!-- SLOGAN PRINCIPAL -->
+                <!-- EDITAR: Cambia el texto principal del banner aquí ⬇️ -->
+                <div class="text-right">
+                    <h2 class="text-xl md:text-4xl lg:text-5xl font-black uppercase leading-tight text-white mb-1">
+                        BAJONEA
+                    </h2>
+                    <h2 class="text-xl md:text-4xl lg:text-5xl font-black uppercase leading-tight text-white">
+                        EN TU <span class="text-[#00e5ff] text-glow-cyan">CASA</span>
+                    </h2>
+                </div>
+
+                <!-- BOTÓN DE LLAMADO A LA ACCIÓN -->
+                <!-- EDITAR: Cambia el texto del botón aquí ⬇️ -->
+                <a href="#catalog"
+                    class="btn-neon-outline animate-pulse-glow text-xs md:text-base px-4 py-2 md:px-6 md:py-3">
+                    ORDENAR AHORA
+                </a>
+
+                <!-- Puntos de navegación del carrusel -->
+                <!-- Se muestran solo cuando hay más de 1 imagen -->
+                <div class="carousel-dots" x-show="slides.length > 1">
+                    <template x-for="(slide, i) in slides" :key="i">
+                        <div class="carousel-dot" :class="{ 'active': currentSlide === i }" @click="currentSlide = i">
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20">
+            <i class="fas fa-chevron-down text-[#00e5ff] text-2xl text-glow-cyan"></i>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECCIÓN DE CATÁLOGO
+         ========================================
+         EDITAR AQUÍ:
+         - En la sección de PROMOCIONES
+         - En la sección de MENÚ COMPLETO por categorías
+         - Los productos se cargan dinámicamente desde js/data.js
+    ========================================= -->
+    <section id="catalog" class="relative px-4 py-20 scroll-mt-20">
+        <div class="container mx-auto max-w-7xl">
+
+            <!-- ========== SECCIÓN DE PROMOCIONES ESPECIALES ========== -->
+            <div class="mb-20">
+                <!-- Título Promociones -->
+                <div class="text-center mb-10">
+                    <h2
+                        class="text-3xl md:text-5xl font-black text-[#d946ef] text-glow-pink uppercase mb-2 tracking-wide">
+                        🔥 PROMOCIONES ESPECIALES
+                    </h2>
+                    <p class="text-gray-400 text-sm md:text-base">Las mejores ofertas para ti</p>
+                </div>
+
+                <!-- Grid de Promociones (más grande) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                    <template x-for="producto in menu['Promociones']" :key="producto.id">
+                        <div class="promo-card relative bg-gradient-to-br from-[#d946ef]/10 to-transparent border-2 border-[#d946ef] rounded-xl p-4 md:p-6 cursor-pointer hover:shadow-[0_0_30px_rgba(217,70,239,0.4)] transition-all duration-300 transform hover:scale-105"
+                            @click="mostrarDetalleProducto(producto)">
+
+                            <!-- Badge PROMOCIÓN -->
+                            <div
+                                class="absolute top-3 right-3 bg-[#d946ef] text-white text-xs font-black px-3 py-1 rounded-full uppercase shadow-lg">
+                                Promoción
+                            </div>
+
+                            <!-- Product Image -->
+                            <div class="relative h-48 md:h-56 rounded-lg overflow-hidden mb-4 bg-[#050b14]">
+                                <img :src="obtenerImagen('Promociones', producto.nombre)" :alt="producto.nombre"
+                                    class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                                    onerror="this.src='https://source.unsplash.com/400x400/?burger,food'"
+                                    loading="lazy">
+
+                                <!-- Price Badge -->
+                                <div
+                                    class="absolute bottom-3 right-3 bg-black/90 backdrop-blur-sm text-[#d946ef] font-black text-base md:text-lg px-4 py-2 rounded-lg border-2 border-[#d946ef]">
+                                    <span x-text="formatearPrecio(producto.precio)"></span>
+                                </div>
+                            </div>
+
+                            <!-- Product Info -->
+                            <h3 class="text-white font-black text-lg md:text-xl mb-2 leading-tight"
+                                x-text="producto.nombre"></h3>
+                            <p class="text-gray-400 text-sm mb-4 line-clamp-2" x-text="producto.desc"></p>
+
+                            <!-- Add Button -->
+                            <button @click.stop="mostrarDetalleProducto(producto)"
+                                class="w-full bg-gradient-to-r from-[#d946ef] to-[#a855f7] hover:from-[#a855f7] hover:to-[#d946ef] text-white font-bold py-3 rounded-lg text-sm md:text-base transition flex items-center justify-center gap-2 shadow-lg">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>Ver Promoción</span>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- ========== MENÚ COMPLETO POR CATEGORÍAS ========== -->
+            <div>
+                <!-- Título Menú -->
+                <div class="text-center mb-10">
+                    <h2
+                        class="text-3xl md:text-5xl font-black text-[#00e5ff] text-glow-cyan uppercase mb-2 tracking-wide">
+                        MENÚ COMPLETO
+                    </h2>
+                    <p class="text-gray-400 text-sm md:text-base">Todos nuestros productos</p>
+                </div>
+
+                <!-- Por Categoría -->
+                <template x-for="(productos, categoria) in menu" :key="categoria">
+                    <!-- Excluir Promociones (ya están arriba) -->
+                    <div x-show="categoria !== 'Promociones'" class="mb-16">
+                        <!-- Título de Categoría -->
+                        <h3 class="text-2xl md:text-3xl font-black text-white mb-6 uppercase border-l-4 border-[#00e5ff] pl-4"
+                            x-text="categoria"></h3>
+
+                        <!-- Grid de Productos -->
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                            <template x-for="producto in productos" :key="producto.id">
+                                <div class="product-card p-3 md:p-4 cursor-pointer"
+                                    @click="mostrarDetalleProducto(producto)">
+                                    <!-- Product Image -->
+                                    <div class="relative h-32 md:h-40 rounded-lg overflow-hidden mb-3 bg-[#050b14]">
+                                        <img :src="obtenerImagen(categoria, producto.nombre)" :alt="producto.nombre"
+                                            class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                                            onerror="this.src='https://source.unsplash.com/400x400/?burger,food'"
+                                            loading="lazy">
+
+                                        <!-- Price Badge -->
+                                        <div
+                                            class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-[#00e5ff] font-black text-xs md:text-sm px-2 py-1 rounded-lg border border-[#00e5ff]/30">
+                                            <span x-text="formatearPrecio(producto.precio)"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Product Info -->
+                                    <h3 class="text-white font-bold text-sm md:text-base mb-1 leading-tight line-clamp-2"
+                                        x-text="producto.nombre"></h3>
+                                    <p class="text-gray-500 text-xs mb-3 line-clamp-1" x-text="producto.desc"></p>
+
+                                    <!-- Add to Cart Button -->
+                                    <button @click.stop="mostrarDetalleProducto(producto)"
+                                        class="w-full bg-[#00e5ff]/10 hover:bg-[#00e5ff] border border-[#00e5ff] text-[#00e5ff] hover:text-black font-bold py-2 rounded-lg text-xs md:text-sm transition flex items-center justify-center gap-2">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span>Agregar</span>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+        </div>
+    </section>
+    </div>
+    </section>
+
+    <!-- ========================================
+         SECCIÓN DE UBICACIÓN
+         ========================================
+         EDITAR AQUÍ:
+         - Título: línea con "Encuéntranos"
+         - Dirección: líneas con "Gral. Urrutia 343"
+         - WhatsApp: línea con href="https://wa.me/..."
+         - Horario: líneas con días y horas
+         - Mapa: línea con src="https://www.google.com/maps/..."
+    ========================================= -->
+    <section class="px-4 py-20">
+        <div class="container mx-auto max-w-7xl">
+            <!-- TÍTULO DE SECCIÓN -->
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-5xl font-black text-white uppercase mb-2">Encuéntranos</h2>
+                <div class="w-20 h-1 bg-[#00e5ff] mx-auto mt-4 box-glow-cyan"></div>
+            </div>
+
+            <div
+                class="bg-[#0a1628] border border-[#1e293b] rounded-2xl p-6 md:p-10 flex flex-col md:flex-row gap-8 items-center">
+                <!-- INFORMACIÓN DE CONTACTO -->
+                <div class="w-full md:w-1/3 space-y-6">
+                    <!-- DIRECCIÓN -->
+                    <!-- EDITAR: Cambia la dirección aquí ⬇️ -->
+                    <div class="flex items-start gap-4">
+                        <div class="bg-[#050b14] p-3 rounded-lg text-[#d946ef] text-xl border border-[#1e293b]">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold text-lg">Dirección</h4>
+                            <p class="text-gray-400">Gral. Urrutia 343</p>
+                            <p class="text-gray-500 text-sm">San Bernardo, RM</p>
+                        </div>
+                    </div>
+
+                    <!-- WHATSAPP -->
+                    <!-- EDITAR: Cambia el número de WhatsApp aquí ⬇️ -->
+                    <div class="flex items-start gap-4">
+                        <div class="bg-[#050b14] p-3 rounded-lg text-green-500 text-xl border border-[#1e293b]">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold text-lg">WhatsApp</h4>
+                            <a href="https://wa.me/56920833163" class="text-green-500 font-bold hover:underline">
+                                +569 2083 3163
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- HORARIO -->
+                    <!-- EDITAR: Cambia los días y horarios aquí ⬇️ -->
+                    <div class="flex items-start gap-4">
+                        <div class="bg-[#050b14] p-3 rounded-lg text-[#00e5ff] text-xl border border-[#1e293b]">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold text-lg">Horario</h4>
+                            <p class="text-gray-400">Martes a Domingo</p>
+                            <p class="text-[#00e5ff] font-bold">19:00 - 02:00 hrs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAPA DE GOOGLE -->
+                <!-- EDITAR: Para cambiar el mapa, ve a Google Maps, busca tu dirección,
+                     haz clic en "Compartir" > "Insertar un mapa" y copia el enlace aquí ⬇️ -->
+                <div class="w-full md:w-2/3 h-80 rounded-xl overflow-hidden border border-[#1e293b]">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3323.0886364585165!2d-70.70757292356567!3d-33.60638577332857!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9662d0a0b2555555%3A0x1!2sGral%20Urrutia%20343%2C%208080558%20San%20Bernardo%2C%20Regi%C3%B3n%20Metropolitana!5e0!3m2!1ses!2scl!4v1705375500000!5m2!1ses!2scl"
+                        width="100%" height="100%" style="border:0; filter: invert(90%) hue-rotate(180deg);"
+                        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         FOOTER (Pie de Página)
+         ========================================
+         EDITAR AQUÍ:
+         - Nombre del negocio en copyright
+         - Año
+         - Nombre del desarrollador
+    ========================================= -->
+    <footer class="py-10 bg-black text-center text-gray-600 border-t border-[#1e293b]">
+        <!-- EDITAR: Cambia el nombre y año aquí ⬇️ -->
+        <p class="mb-2">El Bajón de la Cami © 2026</p>
+        <!-- EDITAR: Cambia el nombre del desarrollador aquí ⬇️ -->
+        <p class="text-xs">Desarrollado por <span class="text-[#d946ef] font-bold">Felipe Droguett O.</span></p>
+    </footer>
+
+    <!-- ========== FLOATING CART BAR ========== -->
+    <div x-show="cart.length > 0" x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 translate-y-full" x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-full"
+        class="fixed bottom-0 left-0 w-full glass-header z-50 p-4 border-t border-[#00e5ff]/30">
+
+        <div class="container mx-auto max-w-4xl flex justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <div
+                        class="bg-[#00e5ff] text-black w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg animate-pulse-glow">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <span
+                        class="absolute -top-2 -right-2 bg-[#d946ef] text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center border-2 border-[#050b14]"
+                        x-text="cart.length"></span>
+                </div>
+                <div>
+                    <p class="text-gray-400 text-xs uppercase font-bold tracking-wider">Total</p>
+                    <p class="text-2xl font-black text-white" x-text="formatearPrecio(totalCarrito)"></p>
+                </div>
+            </div>
+
+            <button @click="mostrarModal = true"
+                class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white font-bold px-6 py-3 rounded-xl transition transform hover:-translate-y-1 flex items-center gap-2">
+                <span class="hidden sm:inline">Ver Carrito</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== MODAL (Cart & Menu) ========== -->
+    <div x-show="mostrarModal"
+        class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center sm:p-4"
+        style="display: none;">
+
+        <div @click.away="mostrarModal = false" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-y-10 scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+            class="bg-[#0a1628] w-full sm:max-w-4xl sm:rounded-2xl rounded-t-2xl max-h-[90vh] flex flex-col border border-[#1e293b]">
+
+            <!-- Modal Header -->
+            <div
+                class="p-5 border-b border-[#1e293b] flex justify-between items-center bg-[#050b14]/50 sm:rounded-t-2xl">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fas fa-shopping-cart text-[#00e5ff]"></i> Tu Carrito (<span x-text="cart.length"></span>)
+                </h3>
+                <button @click="mostrarModal = false" class="text-gray-400 hover:text-white transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Cart) -->
+            <div class="p-5 overflow-y-auto flex-grow">
+                <div class="space-y-4">
+                    <template x-if="cart.length === 0">
+                        <div class="text-center py-10 text-gray-500">
+                            <i class="fas fa-ghost text-4xl mb-4 opacity-50"></i>
+                            <p>Tu carrito está vacío</p>
+                            <p class="text-sm mt-2">Explora nuestro catálogo y agrega productos</p>
+                        </div>
+                    </template>
+
+                    <template x-for="(item, index) in cart" :key="index">
+                        <div
+                            class="bg-[#050b14]/50 p-3 rounded-lg border border-[#1e293b] hover:border-[#2d3748] transition">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-gray-200" x-text="item.nombre"></span>
+                                <span class="font-bold text-[#00e5ff]" x-text="formatearPrecio(item.precio)"></span>
+                            </div>
+
+                            <textarea x-model="item.notas"
+                                class="w-full bg-[#0a1628] text-gray-300 text-sm p-2 rounded border border-[#1e293b] focus:border-[#d946ef] focus:outline-none transition"
+                                placeholder="¿Alguna instrucción especial?" rows="2"></textarea>
+
+                            <div class="mt-2 text-right">
+                                <button @click="eliminarDelCarrito(index)"
+                                    class="text-red-400 hover:text-red-300 text-xs font-bold uppercase tracking-wider flex items-center justify-end w-full gap-1">
+                                    <i class="fas fa-trash"></i> Quitar
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div x-show="cart.length > 0" class="p-5 border-t border-[#1e293b] bg-[#050b14]/80 sm:rounded-b-2xl">
+                <div class="flex justify-between items-center mb-4 text-white">
+                    <span class="text-gray-400 font-bold">Total Final:</span>
+                    <span class="text-3xl font-black text-[#d946ef] text-glow-pink"
+                        x-text="formatearPrecio(totalCarrito)"></span>
+                </div>
+
+                <button @click="openDeliverySelection()"
+                    class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-xl transition duration-300 flex justify-center items-center gap-3 text-lg group">
+                    <i class="fab fa-whatsapp text-2xl group-hover:animate-bounce"></i> Enviar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PRODUCT DETAIL MODAL ========== -->
+    <div x-show="showProductDetail"
+        class="fixed inset-0 bg-black/90 backdrop-blur-md z-[70] flex items-end sm:items-center justify-center sm:p-4"
+        style="display: none;">
+
+        <div @click.away="showProductDetail = false" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-y-10 scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+            class="bg-[#0a1628] w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl max-h-[90vh] flex flex-col border border-[#1e293b] overflow-hidden">
+
+            <!-- Modal Header -->
+            <div class="p-4 border-b border-[#1e293b] flex justify-between items-center bg-[#050b14]/50">
+                <h3 class="text-lg font-bold text-white">Detalle del Producto</h3>
+                <button @click="showProductDetail = false" class="text-gray-400 hover:text-white transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto flex-grow" x-show="selectedProduct">
+                <!-- Product Image -->
+                <div class="relative h-64 md:h-80 rounded-lg overflow-hidden mb-6 bg-[#050b14]">
+                    <img :src="obtenerImagen('', selectedProduct?.nombre || '')" :alt="selectedProduct?.nombre || ''"
+                        class="w-full h-full object-contain"
+                        onerror="this.src='https://source.unsplash.com/400x400/?burger,food'">
+                </div>
+
+                <!-- Product Info -->
+                <div class="space-y-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black text-white mb-2" x-text="selectedProduct?.nombre">
+                        </h2>
+                        <p class="text-gray-400 text-sm md:text-base" x-text="selectedProduct?.desc"></p>
+                    </div>
+
+                    <!-- Promotion Details (if applicable) -->
+                    <template x-if="selectedProduct?.incluye && selectedProduct.incluye.length > 0">
+                        <div class="bg-[#d946ef]/10 border border-[#d946ef]/30 rounded-lg p-4">
+                            <h4 class="text-[#d946ef] font-bold text-sm uppercase mb-2 flex items-center gap-2">
+                                <i class="fas fa-gift"></i> Esta promoción incluye:
+                            </h4>
+                            <ul class="space-y-1">
+                                <template x-for="item in selectedProduct.incluye" :key="item">
+                                    <li class="text-gray-300 text-sm flex items-start gap-2">
+                                        <i class="fas fa-check text-[#00e5ff] mt-1"></i>
+                                        <span x-text="item"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+
+                    <!-- Price -->
+                    <div class="flex items-center justify-between py-4 border-t border-b border-[#1e293b]">
+                        <span class="text-gray-400 font-bold">Precio:</span>
+                        <span class="text-3xl font-black text-[#00e5ff] text-glow-cyan"
+                            x-text="formatearPrecio(selectedProduct?.precio || 0)"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-5 border-t border-[#1e293b] bg-[#050b14]/80 sm:rounded-b-2xl">
+                <button @click="agregarDesdeDetalle()"
+                    class="w-full bg-gradient-to-r from-[#00e5ff] to-[#00d4ee] hover:from-[#00d4ee] hover:to-[#00e5ff] text-black font-bold py-4 rounded-xl transition duration-300 flex justify-center items-center gap-3 text-lg">
+                    <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DELIVERY METHOD SELECTION MODAL ========== -->
+    <div x-show="showDeliveryModal"
+        class="fixed inset-0 bg-black/95 backdrop-blur-md z-[80] flex items-center justify-center p-4"
+        style="display: none;">
+
+        <div @click.away="showDeliveryModal = false"
+            class="bg-[#0a1628] max-w-md w-full rounded-2xl border border-[#1e293b] overflow-hidden">
+            <!-- Header -->
+            <div class="p-6 border-b border-[#1e293b] bg-[#050b14]/50">
+                <h3 class="text-2xl font-black text-white">¿Cómo recibirás tu pedido?</h3>
+                <p class="text-gray-400 text-sm mt-2">Selecciona una opción</p>
+            </div>
+
+            <!-- Options -->
+            <div class="p-6 space-y-4">
+                <!-- Opción Retiro -->
+                <button @click="selectDeliveryMethod('retiro')"
+                    class="w-full bg-gradient-to-r from-[#00e5ff] to-[#00d4ee] hover:from-[#00d4ee] hover:to-[#00e5ff] text-black font-bold py-6 rounded-xl transition flex items-center justify-center gap-4 text-lg">
+                    <i class="fas fa-store text-3xl"></i>
+                    <div class="text-left">
+                        <div class="font-black text-xl">Retiro en Local</div>
+                        <div class="text-xs font-normal">Retira en nuestro local</div>
+                    </div>
+                </button>
+
+                <!-- Opción Envío -->
+                <button @click="selectDeliveryMethod('envio')"
+                    class="w-full bg-gradient-to-r from-[#d946ef] to-[#a855f7] hover:from-[#a855f7] hover:to-[#d946ef] text-white font-bold py-6 rounded-xl transition flex items-center justify-center gap-4 text-lg">
+                    <i class="fas fa-motorcycle text-3xl"></i>
+                    <div class="text-left">
+                        <div class="font-black text-xl">Envío a Domicilio</div>
+                        <div class="text-xs font-normal">Te lo llevamos</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Cancel -->
+            <div class="p-4 border-t border-[#1e293b]">
+                <button @click="showDeliveryModal = false"
+                    class="w-full text-gray-400 hover:text-white py-2 transition">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== LOCATION PICKER MODAL ========== -->
+    <div x-show="showLocationModal"
+        class="fixed inset-0 bg-black/95 backdrop-blur-md z-[80] flex items-center justify-center p-4"
+        style="display: none;">
+
+        <div class="bg-[#0a1628] max-w-2xl w-full rounded-2xl border border-[#1e293b] overflow-hidden"
+            x-init="$watch('showLocationModal', value => value && $nextTick(() => initMap()))">
+            <!-- Header -->
+            <div class="p-4 border-b border-[#1e293b] bg-[#050b14]/50 flex justify-between items-center">
+                <div>
+                    <h3 class="text-xl font-black text-white">Confirma tu ubicación</h3>
+                    <p class="text-gray-400 text-xs mt-1">Arrastra el pin si es necesario</p>
+                </div>
+                <button @click="showLocationModal = false; deliveryMethod = null;"
+                    class="text-gray-400 hover:text-white transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Map Container -->
+            <div id="map" class="w-full h-96 bg-[#050b14] relative">
+                <!-- Loading indicator -->
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin text-[#00e5ff] text-4xl mb-2"></i>
+                        <p class="text-gray-400 text-sm">Cargando mapa...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Display & Confirmation -->
+            <div class="p-4 border-t border-[#1e293b] bg-[#050b14]/30">
+                <div class="mb-4">
+                    <p class="text-xs text-gray-500 uppercase font-bold mb-1">Dirección de entrega:</p>
+                    <p class="text-white font-bold text-sm"
+                        x-text="deliveryLocation?.address || 'Obteniendo dirección...'"></p>
+                </div>
+
+                <!-- Confirm Button -->
+                <button @click="confirmLocationAndSend()"
+                    class="w-full bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 text-white font-bold py-4 rounded-xl transition flex items-center justify-center gap-3 shadow-lg">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                    Confirmar y Enviar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA & APP SCRIPTS -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
